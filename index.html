@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>城乡养老金估算表 | 吴少微作品</title>
+    <title>城乡居民养老综合服务 | 估算+计划</title>
     <style>
         * {
             box-sizing: border-box;
@@ -11,24 +11,88 @@
             padding: 0;
         }
 
+        /* 全局样式 */
         body {
-            background: linear-gradient(145deg, #e9f0f5 0%, #d9e2ec 100%);
             font-family: 'Segoe UI', Roboto, 'Noto Sans', system-ui, 'Helvetica Neue', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            background: #e9f0f5;
             padding: 1.5rem;
+            min-height: 100vh;
         }
 
+        /* 主容器 拟态卡片效果 */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: transparent;
+        }
+
+        /* 选项卡导航 */
+        .tabs-nav {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 12px 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 48px;
+            cursor: pointer;
+            transition: all 0.25s;
+            color: #2c5a2a;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            font-family: inherit;
+        }
+
+        .tab-btn i {
+            margin-right: 8px;
+            font-style: normal;
+            display: inline-block;
+        }
+
+        .tab-btn.active {
+            background: #1e466e;
+            color: white;
+            box-shadow: 0 6px 14px rgba(30,70,110,0.25);
+        }
+
+        .tab-btn:first-child.active {
+            background: #1e466e;
+        }
+        .tab-btn:last-child.active {
+            background: #2b5e2a;
+        }
+
+        /* 面板容器 */
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .tab-pane.active-pane {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* ---------- 页面1（养老金估算表）样式：录入框数值靠左，结果数值红色 ---------- */
         .card {
-            max-width: 680px;
+            max-width: 720px;
             width: 100%;
             background: #ffffff;
             border-radius: 2rem;
             box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.05);
             overflow: hidden;
             transition: transform 0.2s ease;
+            margin: 0 auto;
         }
 
         .card:hover {
@@ -59,7 +123,7 @@
             margin-right: 4px;
         }
 
-        .author {
+        .author-tag {
             font-size: 1.25rem;
             font-weight: 400;
             color: #ffdfb3;
@@ -90,16 +154,14 @@
             position: relative;
         }
 
-        /* 天青色主题标签（缴费总金额） */
         .label-teal {
-            color: #1f9a8e !important;   /* 天青色/深海绿，清新明亮 */
+            color: #1f9a8e !important;
             font-weight: 700;
         }
         .label-teal .label-icon {
             color: #1f9a8e;
         }
 
-        /* 红色主题标签（缴费档次、缴费年限） */
         .label-red {
             color: #c23b22 !important;
             font-weight: 700;
@@ -123,7 +185,6 @@
             margin-right: 8px;
         }
 
-        /* 输入框容器基础 */
         .input-wrapper {
             display: flex;
             align-items: center;
@@ -139,12 +200,10 @@
             box-shadow: 0 0 0 3px rgba(30, 111, 159, 0.2);
         }
 
-        /* 淡绿色背景 (缴费总金额专用) */
         .input-wrapper-bg-lightgreen {
-            background: #e2f7e6;   /* 柔和淡绿色 */
+            background: #e2f7e6;
         }
 
-        /* 淡红色背景 (档次+年限) */
         .input-wrapper-bg-red {
             background: #ffe9e5;
         }
@@ -161,6 +220,7 @@
             color: #c23b22;
         }
 
+        /* 【养老金估算表】录入框数值靠左显示 */
         .input-field {
             flex: 1;
             border: none;
@@ -171,12 +231,14 @@
             outline: none;
             color: #0a2a3b;
             width: 100%;
+            text-align: left;
         }
 
         .input-field::placeholder {
             color: #9aafc2;
             font-weight: 400;
             font-size: 0.95rem;
+            text-align: left;
         }
 
         .hint-text {
@@ -184,6 +246,7 @@
             color: #6b8eae;
             margin-top: 0.4rem;
             margin-left: 0.5rem;
+            text-align: left;
         }
 
         .divider {
@@ -234,12 +297,12 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            justify-content: center;
         }
 
         .result-value {
             font-size: 2.6rem;
             font-weight: 800;
-            color: #155f8b;
             line-height: 1.2;
             margin-top: 8px;
             word-break: break-word;
@@ -247,16 +310,19 @@
             align-items: baseline;
             flex-wrap: wrap;
             gap: 5px;
+            justify-content: center;
         }
 
+        /* 估算结果的数值改为红色 */
         .result-number {
             font-size: 2.8rem;
             letter-spacing: 1px;
-            background: linear-gradient(135deg, #1f608b, #104166);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-            text-shadow: 0 1px 1px rgba(255,255,255,0.5);
+            color: #dc2626;      /* 醒目红色 */
+            font-weight: 800;
+            text-shadow: 0 1px 1px rgba(255,255,255,0.3);
+            background: none;
+            -webkit-background-clip: unset;
+            background-clip: unset;
         }
 
         .result-unit {
@@ -274,6 +340,8 @@
             border-radius: 1rem;
             display: inline-block;
             width: auto;
+            text-align: center;
+            width: 100%;
         }
 
         .clear-btn {
@@ -308,125 +376,339 @@
             background: #fefefe;
         }
 
-        @media (max-width: 550px) {
+        /* ========= 计划表样式 (标题字体加大+合计数值红色且加大) ========= */
+        .plan-container {
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 32, 0, 0.15);
+            overflow: hidden;
+            padding: 0 0 1.5rem 0;
+        }
+        
+        .plan-header {
+            background: #2b5e2a;
+            background: linear-gradient(135deg, #2f6b2c, #1f4a1d);
+            padding: 1.5rem 2rem;
+            color: white;
+        }
+        
+        /* 标题字体加大两号 (约2rem) */
+        .plan-header h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 0;
+        }
+        
+        .plan-header h2:before {
+            content: "📆";
+            font-size: 2.2rem;
+            margin-right: 4px;
+        }
+        
+        .plan-author {
+            font-size: 1.4rem;
+            font-weight: 400;
+            color: #ffdfb3;
+            background: rgba(255,255,240,0.12);
+            display: inline-block;
+            padding: 0.1rem 0.8rem;
+            border-radius: 30px;
+            letter-spacing: 0.5px;
+            margin-left: 0.5rem;
+            white-space: nowrap;
+        }
+        
+        .plan-inner {
+            padding: 1.5rem 1rem 0 1rem;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+            border: 1px solid #ddebe0;
+            background: #fff;
+            margin-top: 0.5rem;
+        }
+
+        .pay-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            min-width: 680px;
+        }
+
+        .pay-table th {
+            background: #e2f0df;
+            color: #1d481c;
+            font-weight: 600;
+            padding: 16px 12px;
+            border-bottom: 2px solid #bdd8b2;
+            text-align: center;
+        }
+
+        /* 所有年份行统一使用紧凑行距 */
+        .pay-table td {
+            padding: 8px 8px;
+            border-bottom: 1px solid #e2efe0;
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .year-col {
+            font-weight: 700;
+            background-color: #fafef8;
+            font-size: 1.05rem;
+            text-align: center;
+        }
+
+        .formula-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* 计划表中的输入框数值居中 */
+        .formula-group input {
+            width: 105px;
+            padding: 6px 6px;
+            font-size: 0.9rem;
+            border: 1px solid #cbdcc2;
+            border-radius: 20px;
+            background: white;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .formula-group input:focus {
+            border-color: #4cae4c;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(76, 174, 76, 0.2);
+        }
+
+        .result-box {
+            background: #e9f3e4;
+            border-radius: 28px;
+            padding: 4px 12px;
+            min-width: 85px;
+            font-weight: 700;
+            color: #1e5e1a;
+            font-size: 1rem;
+            text-align: center;
+            border: 1px solid #bddbb0;
+            display: inline-block;
+        }
+
+        .total-row {
+            background: #d9e9d3;
+            font-weight: 800;
+            border-top: 2px solid #9bc18b;
+        }
+        
+        /* 合计单元格：字体加大，右侧总值加大且红色 */
+        .total-label {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            padding: 18px 12px;
+        }
+        
+        .total-value {
+            font-size: 2.2rem;      /* 加大两号 */
+            font-weight: 800;
+            color: #e02b2b;         /* 红色醒目 */
+            background: #fff5f0;
+            display: inline-block;
+            padding: 6px 24px;
+            border-radius: 48px;
+            letter-spacing: 1px;
+            margin-left: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        button.action-btn {
+            background: #4c8b3c;
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 36px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+
+        button.reset-plan-btn {
+            background: #6c757d;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+            margin-bottom: 0.5rem;
+            padding-right: 0.5rem;
+        }
+
+        .plan-footer {
+            padding: 1rem 2rem 1.5rem 2rem;
+            border-top: 1px solid #e2edf5;
+            font-size: 0.7rem;
+            color: #6b8dab;
+            text-align: center;
+            background: #fefefe;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 760px) {
+            .formula-group input {
+                width: 70px;
+                padding: 4px 4px;
+            }
+            .result-box {
+                min-width: 70px;
+                padding: 4px 8px;
+                font-size: 0.85rem;
+            }
+            .plan-header h2 {
+                font-size: 1.6rem;
+            }
+            .plan-author {
+                font-size: 1.1rem;
+            }
+            .card {
+                max-width: 100%;
+            }
             .content {
                 padding: 1.5rem;
             }
-            .result-value {
-                font-size: 2rem;
-            }
-            .result-number {
-                font-size: 2.2rem;
-            }
-            .header h1 {
-                font-size: 1.5rem;
-                flex-wrap: wrap;
-            }
-            .author {
-                font-size: 1rem;
+            .author-tag, .plan-author {
                 white-space: normal;
                 margin-left: 0;
                 margin-top: 6px;
             }
-        }
-
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
-            opacity: 0.5;
+            .header h1, .plan-header h2 {
+                row-gap: 6px;
+            }
+            .total-label {
+                font-size: 1.1rem;
+            }
+            .total-value {
+                font-size: 1.5rem;
+                padding: 4px 16px;
+            }
+            .pay-table td {
+                padding: 6px 4px;
+            }
+            .formula-group {
+                gap: 4px;
+            }
+            .result-number {
+                font-size: 2rem;
+            }
         }
     </style>
 </head>
 <body>
-<div class="card">
-    <div class="header">
-        <h1>
-            城乡养老金估算表
-            <span class="author">（作者：吴少微）</span>
-        </h1>
-        <p>根据您的缴费情况，快速预估每月可领取养老金（基础养老金+个人账户）</p>
+<div class="app-container">
+    <div class="tabs-nav">
+        <button class="tab-btn active" data-tab="tab1">📈 城乡养老金估算表</button>
+        <button class="tab-btn" data-tab="tab2">📆 城乡居民养老缴费计划表</button>
     </div>
-    <div class="content">
-        <!-- 方案一：按缴费总金额估算 - 天青色主题 / 淡绿背景 -->
-        <div class="input-group">
-            <div class="input-label label-teal">
-                <span><span class="label-icon">💰</span> 请输入缴费总金额</span>
-                <span style="font-size: 0.7rem; font-weight: normal;">(个人账户累计总额)</span>
-            </div>
-            <div class="input-wrapper input-wrapper-bg-lightgreen">
-                <span class="currency-symbol currency-symbol-teal">¥</span>
-                <input type="number" id="totalAmount" class="input-field" placeholder="例如: 35000" step="1" value="" autocomplete="off">
-            </div>
-        </div>
 
-        <div class="divider"><span>或</span></div>
-
-        <!-- 方案二：缴费档次 + 缴费年限 (红色主题) -->
-        <div class="input-group">
-            <div class="input-label label-red">
-                <span><span class="label-icon">📅</span> 请输入缴费档次（元/年）</span>
-                <span style="font-size: 0.7rem; font-weight: normal;">(每年缴费金额)</span>
+    <!-- 面板1：养老金估算表 (录入框靠左，估算结果红色) -->
+    <div id="tab1" class="tab-pane active-pane">
+        <div class="card">
+            <div class="header">
+                <h1>城乡养老金估算表<span class="author-tag">（作者：吴少微）</span></h1>
+                <p>根据您的缴费情况，快速预估每月可领取养老金（基础养老金+个人账户）</p>
             </div>
-            <div class="input-wrapper input-wrapper-bg-red">
-                <span class="currency-symbol currency-symbol-red">¥</span>
-                <input type="number" id="yearLevel" class="input-field" placeholder="例如: 3000 或 5000" step="100" value="" autocomplete="off">
+            <div class="content">
+                <div class="input-group">
+                    <div class="input-label label-teal">
+                        <span><span class="label-icon">💰</span> 请输入缴费总金额</span>
+                        <span style="font-size: 0.7rem; font-weight: normal;">(个人账户累计总额)</span>
+                    </div>
+                    <div class="input-wrapper input-wrapper-bg-lightgreen">
+                        <span class="currency-symbol currency-symbol-teal">¥</span>
+                        <input type="number" id="totalAmount" class="input-field" placeholder="例如: 35000" step="1" autocomplete="off">
+                    </div>
+                </div>
+                <div class="divider"><span>或</span></div>
+                <div class="input-group">
+                    <div class="input-label label-red">
+                        <span><span class="label-icon">📅</span> 请输入缴费档次（元/年）</span>
+                        <span style="font-size: 0.7rem; font-weight: normal;">(每年缴费金额)</span>
+                    </div>
+                    <div class="input-wrapper input-wrapper-bg-red">
+                        <span class="currency-symbol currency-symbol-red">¥</span>
+                        <input type="number" id="yearLevel" class="input-field" placeholder="例如: 3000 或 5000" step="100" autocomplete="off">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div class="input-label label-red">
+                        <span><span class="label-icon">⏱️</span> 请输入缴费年限（年）</span>
+                        <span style="font-size: 0.7rem; font-weight: normal;">(未填写时默认15年)</span>
+                    </div>
+                    <div class="input-wrapper input-wrapper-bg-red">
+                        <input type="number" id="paymentYears" class="input-field" placeholder="例如: 15 或 20" step="1" autocomplete="off">
+                    </div>
+                    <div class="hint-text">💡 若未填写年限，系统将按15年计算</div>
+                </div>
+                <div class="result-area">
+                    <div class="result-label"><span>✨ 估算结果（月领养老金）</span></div>
+                    <div class="result-value"><span id="estimateResult" class="result-number">—</span><span class="result-unit">元 / 月</span></div>
+                    <div class="status-note" id="formulaHint">请输入缴费总金额 或 (缴费档次+缴费年限)</div>
+                </div>
+                <div style="display: flex; justify-content: flex-end;"><button id="clearEstimateBtn" class="clear-btn" type="button">🗑️ 清空所有数值</button></div>
             </div>
-        </div>
-
-        <!-- 缴费年限字段 红色主题 -->
-        <div class="input-group">
-            <div class="input-label label-red">
-                <span><span class="label-icon">⏱️</span> 请输入缴费年限（年）</span>
-                <span style="font-size: 0.7rem; font-weight: normal;">(未填写时默认15年)</span>
-            </div>
-            <div class="input-wrapper input-wrapper-bg-red">
-                <span class="currency-symbol currency-symbol-red"></span>
-                <input type="number" id="paymentYears" class="input-field" placeholder="例如: 15 或 20" step="1" value="" autocomplete="off">
-            </div>
-            <div class="hint-text">💡 若未填写年限，系统将按15年计算</div>
-        </div>
-
-        <!-- 估算结果展示区 -->
-        <div class="result-area">
-            <div class="result-label">
-                <span>✨ 估算结果（月领养老金）</span>
-            </div>
-            <div class="result-value">
-                <span id="estimateResult" class="result-number">—</span>
-                <span class="result-unit">元 / 月</span>
-            </div>
-            <div class="status-note" id="formulaHint">
-                请输入缴费总金额 或 (缴费档次+缴费年限)
-            </div>
-        </div>
-
-        <div style="display: flex; justify-content: flex-end;">
-            <button id="clearBtn" class="clear-btn" type="button">🗑️ 清空所有数值</button>
+            <footer>依据城乡居民养老保险计发办法测算 | 基础养老金暂按186元/月（现行参考值）</footer>
         </div>
     </div>
-    <footer>
-        依据城乡居民养老保险计发办法测算 | 基础养老金暂按186元/月（现行参考值）<br>
-        说明：缴费档次方案默认年限15年，可自定义缴费年限。
-    </footer>
+
+    <!-- 面板2：缴费计划表（标题字体加大，合计数值加大红色） -->
+    <div id="tab2" class="tab-pane">
+        <div class="plan-container">
+            <div class="plan-header">
+                <h2>城乡居民养老缴费计划表<span class="plan-author">（作者：吴少微）</span></h2>
+            </div>
+            <div class="plan-inner">
+                <div class="table-wrapper">
+                    <table class="pay-table" id="pensionTable">
+                        <thead>
+                            <tr><th>年份</th><th>缴费计算 (档次 − 已缴金额 = 年度应缴)</th></tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                        <tfoot><tr class="total-row"><td colspan="2" class="total-label" id="totalCell">合计（2012-2026年）<span class="total-value" id="totalValueSpan">0</span></td></tr></tfoot>
+                    </table>
+                </div>
+                <div class="action-bar">
+                    <button id="resetDefaultBtn" class="action-btn reset-plan-btn">⟳ 恢复默认数值</button>
+                    <button id="clearAllBtn" class="action-btn">🗑️ 全部归零</button>
+                </div>
+            </div>
+            <div class="plan-footer">提示：计算规则为“档次 − 已缴金额”，所有数值均为整数格式。</div>
+        </div>
+    </div>
 </div>
 
 <script>
-    // DOM 元素
+    // ================= 养老金估算表逻辑 =================
     const totalAmountInput = document.getElementById('totalAmount');
     const yearLevelInput = document.getElementById('yearLevel');
     const paymentYearsInput = document.getElementById('paymentYears');
     const estimateSpan = document.getElementById('estimateResult');
     const formulaHintSpan = document.getElementById('formulaHint');
-    const clearBtn = document.getElementById('clearBtn');
+    const clearEstimateBtn = document.getElementById('clearEstimateBtn');
+    const BASE_PENSION = 186, DIVISOR = 139, DEFAULT_YEARS = 15;
 
-    // 常数
-    const BASE_PENSION = 186;
-    const DIVISOR = 139;
-    const DEFAULT_YEARS = 15;   // 默认缴费年限
-
-    // 辅助：获取有效数值 (>=0 的数字)
     function getValidNumber(inputElement) {
         let raw = inputElement.value;
         if (raw === null || raw === undefined || raw.trim() === '') return null;
@@ -434,213 +716,110 @@
         if (isNaN(num) || !isFinite(num) || num < 0) return null;
         return num;
     }
-
-    // 清除某个输入框且不引起额外递归 (直接清空value并手动整体更新)
-    function safeClearInput(inputElement) {
-        if (inputElement.value !== '') {
-            inputElement.value = '';
-            return true;
-        }
-        return false;
-    }
-
-    // 核心更新逻辑
     function updateEstimate() {
-        // 获取各字段数值
         let totalVal = getValidNumber(totalAmountInput);
         let levelVal = getValidNumber(yearLevelInput);
         let yearsVal = getValidNumber(paymentYearsInput);
-        
-        let result = null;
-        let message = '';
-        
-        // 优先级规则: 【第一种情况】如果缴费总金额有数值，则使用总金额公式，并清空档次和年限（互斥）
+        let result = null, message = '';
         if (totalVal !== null) {
-            // 公式: 总金额 / 139 + 186
             result = (totalVal / DIVISOR) + BASE_PENSION;
             message = `✓ 已根据缴费总金额计算 (¥${totalVal.toLocaleString()} ÷ 139 + 186)`;
-            // 互斥：清空档次与年限
-            let clearedLevel = safeClearInput(yearLevelInput);
-            let clearedYears = safeClearInput(paymentYearsInput);
-            if (clearedLevel || clearedYears) {
-                // 清空后不需要额外动作，继续更新界面
-            }
-        } 
-        else if (levelVal !== null) {
-            // 第二种情况: 档次有效，使用档次 + 年限（年限可选）
-            // 若年限框有有效数值则用输入年限，否则使用默认15年
+            if (yearLevelInput.value !== '') yearLevelInput.value = '';
+            if (paymentYearsInput.value !== '') paymentYearsInput.value = '';
+        } else if (levelVal !== null) {
             let effectiveYears = (yearsVal !== null && yearsVal > 0) ? yearsVal : DEFAULT_YEARS;
-            let totalContribution = levelVal * effectiveYears;
-            result = (totalContribution / DIVISOR) + BASE_PENSION;
-            if (yearsVal !== null && yearsVal > 0) {
-                message = `✓ 根据缴费档次 ¥${levelVal.toLocaleString()} /年  ×  ${effectiveYears}年 计算`;
-            } else {
-                message = `✓ 根据缴费档次 ¥${levelVal.toLocaleString()} /年  × 默认15年 计算`;
-            }
-            // 互斥检查: 如果总金额框有无效数值/非数字不清除，但保证计算正确
-            if (totalAmountInput.value.trim() !== '' && totalVal === null) {
-                // 不自动清除，由用户自行管理，不影响计算
-            }
+            result = (levelVal * effectiveYears / DIVISOR) + BASE_PENSION;
+            message = (yearsVal !== null && yearsVal > 0) ? `✓ 根据缴费档次 ¥${levelVal.toLocaleString()} /年 × ${effectiveYears}年 计算` : `✓ 根据缴费档次 ¥${levelVal.toLocaleString()} /年 × 默认15年 计算`;
         }
-        
-        // 如果没有任何有效输入，显示占位符
-        if (result === null) {
-            estimateSpan.textContent = '—';
-            // 特殊提示场景：如果只有年限没有档次
-            if (yearsVal !== null && levelVal === null && totalVal === null) {
-                formulaHintSpan.innerHTML = '⚠️ 请先填写「缴费档次（元/年）」，再填写年限。';
-            } else if (levelVal !== null && yearsVal === null && totalVal === null) {
-                // 此时levelVal有效但result不为空? 前面已计算。这里处理额外情况防止逻辑遗漏
-                formulaHintSpan.innerHTML = '📌 已按默认15年计算，如需自定义年限请填写「缴费年限」。';
-            } else {
-                formulaHintSpan.innerHTML = '💡 请输入天青色区域的「缴费总金额」 或 红色区域的「缴费档次 + 缴费年限」';
-            }
-            return;
-        }
-        
-        // 显示结果，保留两位小数
-        let formatted = result.toFixed(2);
-        estimateSpan.textContent = formatted;
-        formulaHintSpan.innerHTML = `📌 ${message} &nbsp; ➞ 月养老金 ${formatted} 元`;
-        
-        if (result > 10000) {
-            formulaHintSpan.innerHTML += `  (高缴费测算值)`;
-        }
-    }
-    
-    // 互斥逻辑: 监听总金额输入，如果总金额有有效数值，自动清空档次与年限
-    function onTotalAmountInput() {
-        let totalValid = getValidNumber(totalAmountInput);
-        if (totalValid !== null) {
-            // 总金额有效时，必须清空档次、年限来保证互斥符合预期
-            let needClear = false;
-            if (yearLevelInput.value !== '') {
-                yearLevelInput.value = '';
-                needClear = true;
-            }
-            if (paymentYearsInput.value !== '') {
-                paymentYearsInput.value = '';
-                needClear = true;
-            }
-            if (needClear) {
-                updateEstimate();
-                return;
-            }
-        }
-        updateEstimate();
-    }
-    
-    // 档次输入事件: 若档次有效且总金额有效（异常情况），则是总金额优先级，需要清空档次并重新计算
-    function onYearLevelInput() {
-        let totalValid = getValidNumber(totalAmountInput);
-        if (totalValid !== null) {
-            // 如果总金额已经有有效数值，那么档次不应该有值，需要清空档次（符合互斥）
-            if (yearLevelInput.value !== '') {
-                yearLevelInput.value = '';
-                updateEstimate();
-                return;
-            }
-        }
-        // 正常情况下更新，并同时考虑年限影响
-        updateEstimate();
-    }
-    
-    // 缴费年限输入事件：与档次关联；但不能与总金额冲突。若总金额有效，清空年限输入框
-    function onYearsInput() {
-        let totalValid = getValidNumber(totalAmountInput);
-        if (totalValid !== null) {
-            if (paymentYearsInput.value !== '') {
-                paymentYearsInput.value = '';
-                updateEstimate();
-                return;
-            }
-        }
-        // 另外当缴费年限输入时，若档次为空但年限有值，不会进行计算（因为档次是必要值），但是要提示用户合理填写。
-        let levelValid = getValidNumber(yearLevelInput);
-        if (levelValid === null && paymentYearsInput.value !== '') {
-            updateEstimate(); // 会显示提示信息
+        if (result !== null && !isNaN(result)) {
+            estimateSpan.textContent = result.toFixed(2);
+            formulaHintSpan.innerHTML = `📌 ${message} &nbsp; ➞ 月养老金 ${result.toFixed(2)} 元`;
         } else {
-            updateEstimate();
+            estimateSpan.textContent = '—';
+            formulaHintSpan.innerHTML = '💡 请输入天青色区域的「缴费总金额」 或 红色区域的「缴费档次 + 缴费年限」';
         }
     }
-    
-    // 清空全部
-    function clearAll() {
-        totalAmountInput.value = '';
-        yearLevelInput.value = '';
-        paymentYearsInput.value = '';
-        updateEstimate();
-        formulaHintSpan.innerHTML = '💡 请输入天青色区域的「缴费总金额」 或 红色区域的「缴费档次 + 缴费年限」';
-        estimateSpan.textContent = '—';
-    }
-    
-    // 绑定事件
+    function onTotalAmountInput() { let totalValid = getValidNumber(totalAmountInput); if (totalValid !== null) { if (yearLevelInput.value !== '') yearLevelInput.value = ''; if (paymentYearsInput.value !== '') paymentYearsInput.value = ''; } updateEstimate(); }
+    function onYearLevelInput() { let totalValid = getValidNumber(totalAmountInput); if (totalValid !== null && yearLevelInput.value !== '') { yearLevelInput.value = ''; updateEstimate(); return; } updateEstimate(); }
+    function onYearsInput() { let totalValid = getValidNumber(totalAmountInput); if (totalValid !== null && paymentYearsInput.value !== '') { paymentYearsInput.value = ''; updateEstimate(); return; } updateEstimate(); }
+    function clearAllEstimate() { totalAmountInput.value = ''; yearLevelInput.value = ''; paymentYearsInput.value = ''; updateEstimate(); formulaHintSpan.innerHTML = '💡 请输入天青色区域的「缴费总金额」 或 红色区域的「缴费档次 + 缴费年限」'; estimateSpan.textContent = '—'; }
     totalAmountInput.addEventListener('input', onTotalAmountInput);
     yearLevelInput.addEventListener('input', onYearLevelInput);
     paymentYearsInput.addEventListener('input', onYearsInput);
-    clearBtn.addEventListener('click', clearAll);
-    
-    // 额外change事件用于处理手动输入负值或者无效内容 (增强鲁棒)
-    totalAmountInput.addEventListener('change', function() {
-        let v = totalAmountInput.value.trim();
-        if (v !== '') {
-            let num = parseFloat(v);
-            if (isNaN(num) || num < 0) {
-                totalAmountInput.value = '';
-                updateEstimate();
-                formulaHintSpan.innerHTML = '⚠️ 缴费总金额请输入≥0的数字，已恢复。';
-                setTimeout(() => {
-                    if (formulaHintSpan.innerHTML.includes('已恢复')) updateEstimate();
-                }, 1500);
-            } else {
-                updateEstimate();
-            }
-        } else {
-            updateEstimate();
-        }
-    });
-    
-    yearLevelInput.addEventListener('change', function() {
-        let v = yearLevelInput.value.trim();
-        if (v !== '') {
-            let num = parseFloat(v);
-            if (isNaN(num) || num < 0) {
-                yearLevelInput.value = '';
-                updateEstimate();
-                formulaHintSpan.innerHTML = '⚠️ 缴费档次请输入有效金额(≥0)';
-                setTimeout(() => updateEstimate(), 1200);
-            } else {
-                updateEstimate();
-            }
-        } else {
-            updateEstimate();
-        }
-    });
-    
-    paymentYearsInput.addEventListener('change', function() {
-        let v = paymentYearsInput.value.trim();
-        if (v !== '') {
-            let num = parseFloat(v);
-            if (isNaN(num) || num <= 0) {
-                paymentYearsInput.value = '';
-                updateEstimate();
-                formulaHintSpan.innerHTML = '⚠️ 缴费年限需大于0的正整数，已清空';
-                setTimeout(() => updateEstimate(), 1200);
-            } else {
-                // 整数友好，取整保留整数部分
-                if (!Number.isInteger(num)) {
-                    let intYear = Math.floor(num);
-                    paymentYearsInput.value = intYear;
-                }
-                updateEstimate();
-            }
-        } else {
-            updateEstimate();
-        }
-    });
-    
-    // 初始化渲染
+    clearEstimateBtn.addEventListener('click', clearAllEstimate);
     updateEstimate();
+
+    // ================= 缴费计划表逻辑 =================
+    const START_YEAR = 2012, END_YEAR = 2026;
+    let yearsData = [];
+    const tbodyPlan = document.getElementById('tableBody');
+    const totalValueSpan = document.getElementById('totalValueSpan');
+    
+    function formatInteger(value) { if (value === null || value === undefined || value === '') return 0; let num = Number(value); if (isNaN(num)) return 0; return Math.round(num); }
+    function computeSubtractResult(tierVal, paidVal) { return formatInteger(tierVal) - formatInteger(paidVal); }
+    function getDefaultByYear(year) {
+        if (year === 2012 || year === 2013) return { tier: 1000, paid: 100 };
+        else if (year >= 2014 && year <= 2018) return { tier: 2000, paid: 100 };
+        else return { tier: 6000, paid: 200 };
+    }
+    
+    function updateTotalPlan() {
+        let totalSum = 0;
+        for (let i = 0; i < yearsData.length; i++) totalSum += (yearsData[i].result || 0);
+        if (totalValueSpan) {
+            totalValueSpan.innerText = formatInteger(totalSum).toLocaleString();
+        }
+    }
+    
+    function renderTablePlan() {
+        if (!tbodyPlan) return;
+        tbodyPlan.innerHTML = '';
+        if (yearsData.length === 0) {
+            for (let y = START_YEAR; y <= END_YEAR; y++) { let def = getDefaultByYear(y); yearsData.push({ year: y, tier: def.tier, paid: def.paid, result: computeSubtractResult(def.tier, def.paid) }); }
+        }
+        for (let idx = 0; idx < yearsData.length; idx++) {
+            const item = yearsData[idx];
+            const tr = document.createElement('tr');
+            const tdYear = document.createElement('td'); tdYear.className = 'year-col'; tdYear.innerText = item.year; tdYear.style.textAlign = 'center';
+            const tdFormula = document.createElement('td');
+            const divGroup = document.createElement('div'); divGroup.className = 'formula-group';
+            const tierInput = document.createElement('input'); tierInput.type = 'text'; tierInput.inputMode = 'numeric'; tierInput.placeholder = '缴费档次'; tierInput.value = item.tier.toString(); tierInput.classList.add('tier-input');
+            const minusSpan = document.createElement('span'); minusSpan.innerText = '−';
+            const paidInput = document.createElement('input'); paidInput.type = 'text'; paidInput.inputMode = 'numeric'; paidInput.placeholder = '已缴金额'; paidInput.value = item.paid.toString(); paidInput.classList.add('paid-input');
+            const eqSpan = document.createElement('span'); eqSpan.innerText = '=';
+            const resultDisplay = document.createElement('span'); resultDisplay.className = 'result-box result-span'; resultDisplay.innerText = item.result.toLocaleString();
+            divGroup.append(tierInput, minusSpan, paidInput, eqSpan, resultDisplay);
+            tdFormula.appendChild(divGroup); tr.append(tdYear, tdFormula);
+            tbodyPlan.appendChild(tr);
+            const previewUpdate = () => { let t = formatInteger(tierInput.value), p = formatInteger(paidInput.value); resultDisplay.innerText = computeSubtractResult(t, p).toLocaleString(); };
+            const blurHandler = () => { let t = formatInteger(tierInput.value), p = formatInteger(paidInput.value); item.tier = t; item.paid = p; item.result = computeSubtractResult(t, p); resultDisplay.innerText = item.result.toLocaleString(); tierInput.value = t; paidInput.value = p; updateTotalPlan(); };
+            tierInput.addEventListener('input', previewUpdate); paidInput.addEventListener('input', previewUpdate);
+            tierInput.addEventListener('blur', blurHandler); paidInput.addEventListener('blur', blurHandler);
+            function allowOnlyNumeric(e) { const key = e.key; if (key === 'Backspace' || key === 'Delete' || key === 'Tab' || key === 'ArrowLeft' || key === 'ArrowRight' || key === 'Home' || key === 'End' || key === 'Enter') return; if (key === '-' && !e.target.value.startsWith('-')) return; if (!/^[0-9]$/.test(key) && key !== '-') e.preventDefault(); }
+            tierInput.addEventListener('keydown', allowOnlyNumeric); paidInput.addEventListener('keydown', allowOnlyNumeric);
+        }
+        updateTotalPlan();
+    }
+    
+    function resetToDefaultPlan() { let newData = []; for (let y = START_YEAR; y <= END_YEAR; y++) { let def = getDefaultByYear(y); newData.push({ year: y, tier: def.tier, paid: def.paid, result: computeSubtractResult(def.tier, def.paid) }); } yearsData = newData; renderTablePlan(); }
+    function clearAllPlan() { for (let i = 0; i < yearsData.length; i++) { yearsData[i].tier = 0; yearsData[i].paid = 0; yearsData[i].result = 0; } renderTablePlan(); }
+    document.getElementById('resetDefaultBtn')?.addEventListener('click', resetToDefaultPlan);
+    document.getElementById('clearAllBtn')?.addEventListener('click', clearAllPlan);
+    renderTablePlan();
+
+    // ================= Tab切换逻辑 =================
+    const tabs = document.querySelectorAll('.tab-btn');
+    const panes = document.querySelectorAll('.tab-pane');
+    tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-tab');
+            tabs.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            panes.forEach(pane => pane.classList.remove('active-pane'));
+            const activePane = document.getElementById(targetId);
+            if (activePane) activePane.classList.add('active-pane');
+        });
+    });
 </script>
 </body>
 </html>
